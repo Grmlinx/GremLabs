@@ -91,3 +91,13 @@ and a response on landing give the smaller bird weight.
 See [the grip decision](../../governance/decisions/0003-articulate-grips.md)
 for the trade-off. The [geometry check](../../governance/audit/2026-12-26-motion.md)
 cannot establish whether the action reads clearly.
+
+## Detail at ten pixels
+
+A ten-pixel hand has barely two pixels per finger. Repeating a dark contour
+around each finger spends most of that width on ink. The result resembled
+stripes even when the motion was correct. Keep the articulated segments,
+but [outline their union](../../governance/decisions/0004-hand-silhouette.md).
+A highlight at each hinge and a darker far side suggest the joints inside
+the shape. Offset the release timing so the index leads. Compare a paused
+silhouette with the moving gesture at normal size to isolate shape from timing.

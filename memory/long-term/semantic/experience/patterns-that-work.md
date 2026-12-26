@@ -18,3 +18,9 @@ with a known fixture at the final display size.
 At a reversal, inspect the wrist angle, palm overlap and tip path separately.
 A valid elbow can still leave a shaft drawn through the fingers. See
 [the grip study](../../../../docs/game-development/character-motion.md#a-grip-that-survives-a-turn).
+
+## Separate the rig from the outline
+
+When a tiny articulated shape looks striped, preserve its moving joints and
+test a single outside edge. Compare at the final pixel size against both
+bright and dark backgrounds. See [the hand study](../../../../docs/game-development/character-motion.md#detail-at-ten-pixels).

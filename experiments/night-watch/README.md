@@ -51,3 +51,15 @@ The [first results](../../governance/audit/2026-12-26-motion.md) cover
 geometry. For a visual comparison with baseline `17a43d3`, watch the wand
 and lantern at the top of their arcs. Check the same moment with the glow
 muted. Can you tell which fingers hold the prop and where the cuff ends?
+
+## Cabin and finger study
+
+The new [cabin](cabin.png) is original generated artwork with a transparent
+window. The window separates the stationary interior from passing scenery.
+The earlier procedural `saloon.raw` remains here for comparison with
+`1ed02fb`. The loader and package now use the PNG instead.
+
+The motion check above also tests finger release order, range and continuity.
+See [results and package reproduction](../../governance/audit/2026-12-26-fingers.md).
+For visual review, compare the hand against the window and then the darker
+wall. Follow the index finger as the hand opens.

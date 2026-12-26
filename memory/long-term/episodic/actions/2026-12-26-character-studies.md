@@ -11,3 +11,6 @@ pass. That finding led to the [motion review](../../procedural/review-motion.md)
 
 After the baseline, split the hand from the sleeve, revised walking and
 landing, and added a [pose regression check](../../../../governance/audit/2026-12-26-motion.md).
+
+Added staggered finger motion, a shared outline and a transparent cabin
+window. Recorded [pose and package checks](../../../../governance/audit/2026-12-26-fingers.md).

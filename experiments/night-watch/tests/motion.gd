@@ -12,6 +12,19 @@ func check_grips():
 
 func _initialize():
     mat=ShaderMaterial.new()
+    var closed:=curl(0.,0.,.68)
+    var opening:=curl(0.,.44,.68)
+    var loose:=curl(0.,1.,.68)
+    assert(closed.x-opening.x>.25 and absf(closed.w-opening.w)<.001)
+    assert(opening.w-loose.w>.45)
+    var previous:=closed
+    for i in range(61):
+        var shape:=curl(i/30.,arch(i/30.,0.,.8,1.,2.),.68)
+        for j in range(4):
+            assert(shape[j]>=.039 and shape[j]<=.971)
+            assert(absf(shape[j]-previous[j])<.12)
+        previous=shape
+    print("PASS finger lead, range and continuity")
     var peak:=0.
     var slide:=0.
     for elderly in [false,true]:

@@ -101,6 +101,14 @@ func leg(hip:Vector2,ankle:Vector2,roll:float):
     clipbox[clipbox.size()-1]=shoe
 # Separate the weight of the prop from the wrist. Keep both segments
 # rigid and solve the elbow behind the hand, with only a little wrist flex.
+# The index leads the release. The last finger settles first on a grip.
+func curl(time:float,release:float,hold:float)->Vector4:
+    var result:=Vector4.ZERO
+    for i in range(4):
+        var k:=float(i)
+        var opening:=smoothstep(.13+.11*k,.63+.11*k,release)
+        result[i]=clampf(hold+.052*k-.55*opening+.045*sin(time*2.2-.57*k),.04,.97)
+    return result
 var hands:=PackedVector4Array()
 func grip(shoulder:Vector2,palm:Vector2,flex:float,glove:bool)->Vector2:
     if joint.is_empty():hands.clear()
@@ -175,6 +183,8 @@ func rig(u:float,archive:bool):
     var nod:=.07+.19*kneel+.14*bow-.19*reach-.32*follow+.17*listen+.023*sin(u*2.)+.023*stride
     bone(0,neck,Vector2(194,737) if old else Vector2(211,332),nod,.174 if old else .162)
     var flex:=.13+.12*sin(PI*walk-.66)*moving+.29*kneel-.21*reach+.082*bow
+    var release:=arch(u,14.65,15.55,16.4,17.45)+.66*reach
+    mat.set_shader_parameter("curl",curl(u,release,.72 if old else .68))
     palm=grip(shoulder,palm,flex,false)
     mat.set_shader_parameter("hands",hands)
     mat.set_shader_parameter("joints",joint)
@@ -224,6 +234,7 @@ func traveller(chapter:float):
         bone(5,foot,Vector2(1606.,408.),shoe.z,.145)
     bone(1,hip,Vector2(566.,304.),tilt,.278)
     bone(0,neck,Vector2(173.,371.),.045+.19*offer+.044*sin(u*1.3)+.024*h,.188)
+    mat.set_shader_parameter("curl",curl(u,offer if seated else .32+.14*sin(u*1.4),.53))
     hand=grip(shoulder,hand,.15+.21*offer+.056*sin(u*2.1),true)
     var rects:=[Vector4(14,82,352,420),Vector4(355,0,708,550),Vector4(738,38,948,438),Vector4(1030,41,1223,522),Vector4(1264,37,1474,511),Vector4(1537,40,1774,424),Vector4(1537,368,1774,515)]
     for i in range(12):
@@ -260,7 +271,7 @@ func _initialize():
     plumage.generate_mipmaps()
     mat.set_shader_parameter("raven",ImageTexture.create_from_image(plumage))
     mat.set_shader_parameter("boat",raw("res://boat.raw",242,72))
-    mat.set_shader_parameter("saloon",raw("res://saloon.raw",512,300))
+    mat.set_shader_parameter("saloon",ImageTexture.create_from_image(Image.load_from_file("res://cabin.png")))
     panel=args[0]+"/panel.rgba" if args.size()>0 else "res://panel.rgba"
     mat.set_shader_parameter("garden",raw("res://garden.raw",512,300))
     mat.set_shader_parameter("moth",raw("res://moth.raw",384,48))
