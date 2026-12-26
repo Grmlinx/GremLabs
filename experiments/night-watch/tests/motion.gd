@@ -51,10 +51,11 @@ func _initialize():
             var hip:=Vector2(joint[i].x,joint[i].y)
             var knee:=Vector2(joint[i+1].x,joint[i+1].y)
             var shoe:=Vector2(joint[i+2].x,joint[i+2].y)
-            if frame<900:
-                assert(absf(hip.distance_to(knee)-66.)<.002)
-                assert(absf(shoe.distance_to(knee)-66.)<.002)
-            assert(hip.distance_to(knee)<66.1 and knee.distance_to(shoe)<67.)
+            assert(absf(hip.distance_to(knee)-66.)<.002)
+            assert(absf(shoe.distance_to(knee)-66.)<.002)
+            if frame>=900:
+                assert(shoe==Vector2(84. if i==2 else 55.,70.))
+                assert(knee.x>60. and knee.y<10.)
     print("1980 traveller poses checked")
     print("2160 poses, maximum hip to ankle ",peak,", planted drift ",slide)
     quit(0 if peak<130.01 and slide<.01 else 1)

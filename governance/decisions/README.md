@@ -10,3 +10,5 @@ both ways if a later choice supersedes an earlier one.
 - [0003 • Give the grip its own joint](0003-articulate-grips.md)
 
 - [0004 • Outline the hand once](0004-hand-silhouette.md)
+
+- [0005 • Stage the handoff in one side-on booth](0005-cafe-blocking.md)

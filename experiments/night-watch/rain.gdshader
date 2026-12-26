@@ -321,7 +321,7 @@ vec3 digits(vec3 c,vec2 q,bool leather,bool far_side){
     return mix(c,mix(fill,ink,smoothstep(.9,1.48,edge)),1.-smoothstep(1.28,1.72,edge));
 }
 vec3 coat(vec3 c,vec2 p,bool cabin){
-    float z=cabin?1.59:gesture.z;
+    float z=gesture.z;
     vec2 point=(p-person.xy)/z;
     bool reflected=point.y>0. && !cabin;
     if(reflected){point.y*=-1.3;point.x+=sin(p.y*3.+clock)*4.;}
@@ -343,11 +343,17 @@ vec3 coat(vec3 c,vec2 p,bool cabin){
             }
             if(src.x>clip.x && src.y>clip.y && src.x<clip.z && src.y<clip.w){
                 vec4 texel=textureLod(kit,src/vec2(1774.,887.),cabin?.95:2.5);
+                if(cabin && i==8){
+                    // Fold the hem at the hip. Leave the pack on the quay.
+                    float back=472.+max(0.,src.y-206.)*.22;
+                    if(src.x<back || point.y>13.-max(0.,-point.x-7.)*.42)texel.a=0.;
+                }
                 vec3 col=texel.rgb*(i<5?.8:1.14)+cyan*.14*lantern(point,person.zw-vec2(0.,33.),62.);
                 if(!cabin)col+=amber*.19*lantern(p,vec2(772.,394.),105.);
                 c=mix(c,col,texel.a*(reflected?.19:1.));
             }
         }
+        if(cabin)return c;
         vec2 compass=person.zw+vec2(7.,-30.+2.8*sin(clock*2.2));
         vec2 v=point-compass;
         float a=sin(clock*1.57);
@@ -365,11 +371,6 @@ vec3 coat(vec3 c,vec2 p,bool cabin){
         if(abs(length(spin(.63*a)*v*vec2(1.,2.4))-17.)<.8)c+=amber*.68;
         shine*=.65;
         c+=shine*(reflected?.14:1.);
-        if(cabin){
-            float f=gesture.x;
-            vec2 w=mix(person.xy+compass*z,vec2(340.,397.),f)-vec2(0.,31.*sin(3.14159*f));
-            c+=cyan*f*lantern(p,w,17.);
-        }
     }
     return c;
 }
@@ -379,8 +380,8 @@ vec4 porcelain(vec2 xy,vec4 box,float lod){
     return sample_a;
 }
 vec3 hound(vec3 c,vec2 p,bool cabin){
-    vec2 origin=cabin?vec2(941.,540.):vec2(person.x-101.,511.);
-    float z=cabin?1.:.65;
+    vec2 origin=cabin?vec2(811.,514.):vec2(person.x-101.,511.);
+    float z=cabin?1.32:.65;
     vec3 path_color=c;
     bool wet=!cabin && p.y>512.;
     if(wet){
@@ -899,17 +900,26 @@ void fragment(){
             if(plate.x<89. && plate.y<20.){
                 c=texture(signboard,(pixel-vec2(245.,10.)+vec2(.5,542.5))/vec2(1024.,600.)).rgb;
             }
+            // The traveller sits behind the table rim, the raven on top.
+            vec3 table=c;
+            c*=1.-.66*lantern((p-vec2(216.,511.))*vec2(.074,1.),vec2(0.),10.);
+            c*=1.-.59*lantern((p-vec2(814.,514.))*vec2(.16,1.),vec2(0.),7.);
             c=coat(c,p,true);
+            if(p.x>331. && p.y>453. && p.y<507. && wall.a>.8){
+                float edge=length(vec2((p.x-512.)/174.,(clamp(p.y,0.,473.)-473.)/19.));
+                if(edge<1. && p.y<488.+18.*sqrt(max(0.,1.-pow(abs(p.x-512.)/174.,2.))))c=table;
+            }
+            c*=1.-.54*lantern((p-vec2(461.,470.))*vec2(.17,1.),vec2(0.),6.);
             c=hound(c,p,true);
-            float h=(509.-p.y)/90.;
+            float h=(439.-p.y)/90.;
             if(h>0. && h<1.){
                 float v=sin(t*1.4+h*8.)*(3.+7.*h);
-                c+=vec3(.79,.74,.69)*(.4-.36*h)*exp(-abs(p.x-592.-v)*.133);
+                c+=vec3(.79,.74,.69)*(.4-.36*h)*exp(-abs(p.x-557.-v)*.133);
             }
         }
         // The bird is on the near side of the canal, above every passing train.
-        vec2 footline=house?vec2(432.,434.):inside?vec2(402.,469.):vec2(313.,555.-lift);
-        float scale_bird=house?1.17:inside?1.04:.59;
+        vec2 footline=house?vec2(432.,434.):inside?vec2(461.,470.):vec2(313.,555.-lift);
+        float scale_bird=house?1.17:inside?.97:.59;
         vec2 relative=(p-footline)/scale_bird;
         float head_angle=.025+.053*sin(t*1.52);
         vec3 gem=state;
@@ -920,13 +930,32 @@ void fragment(){
             gem=mix(gem,vec3(.24,1.,.71),.68);
         }else if(inside){
             relative.x=-relative.x;
-            float beat=mod(view-72.,12.);
-            head_angle=.18-.19*gesture.x+.06*sin(beat*2.);
+            float peck=smoothstep(80.25,81.25,view)*(1.-smoothstep(81.8,82.55,view));
+            head_angle=.12-.29*peck+.055*sin(t*1.79)+.14*smoothstep(85.,87.,view);
         }else{
             float train=1080.-mod(t*94.+310.,1950.);
             head_angle+=.24*smoothstep(240.,390.,train)*(1.-smoothstep(650.,840.,train));
         }
-        c=rook(c,relative,head_angle,0.,0.,0.,gem);
+        float take=inside?smoothstep(80.65,81.1,view)*(1.-smoothstep(81.4,81.8,view)):0.;
+        c=rook(c,relative,head_angle,0.,0.,take,gem);
+        if(inside){
+            // A single white rose passes from the traveller to the bird.
+            float transfer=smoothstep(81.05,81.48,view);
+            vec2 beak=footline+bill(head_angle,0.)*vec2(-scale_bird,scale_bird);
+            vec2 stem=mix(person.xy+person.zw*gesture.z,beak,transfer);
+            vec2 bud=stem+mix(vec2(17.,-20.),vec2(-18.,8.+sin(clock*2.)*2.),transfer);
+            if(distance(p,stem)<45.){
+                float branch=joint_distance(p,stem,bud);
+                if(branch<1.4)c=vec3(.18,.32,.16);
+                vec2 d=p-bud;
+                for(int k=0;k<7;k++){
+                    vec2 leaf=spin(float(k)*2.4)*d-vec2(5.-float(k)*.67,0.);
+                    float r=length(leaf/vec2(4.,5.));
+                    if(r<1.)c=mix(vec3(.52,.37,.43),vec3(1.,.94,.79),smoothstep(.0,.83,r));
+                }
+                if(length(d)<1.8)c=amber;
+            }
+        }
         if(!inside && !house && !(p.x<236. && p.x>13. && p.y>=125. && p.y<190.))c+=cyan*rain(p,t,27.,243.)*(.32-.18*dawn);
         if(!inside && !house && p.y>=474. && p.y<=481.){
             float a=hash(vec2(floor(p.x/22.),1.));

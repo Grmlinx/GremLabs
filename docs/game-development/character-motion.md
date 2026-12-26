@@ -101,3 +101,16 @@ but [outline their union](../../governance/decisions/0004-hand-silhouette.md).
 A highlight at each hinge and a darker far side suggest the joints inside
 the shape. Offset the release timing so the index leads. Compare a paused
 silhouette with the moving gesture at normal size to isolate shape from timing.
+
+## Seat the character before animating the exchange
+
+Check where each layer gets its coordinates. In the café study the exterior
+scrolled, but the shader reset `p` to `pixel` before painting the booth.
+The camera hypothesis failed that check. The previous rig invented the knee
+and then offset the ankle, shortening the thigh. Fix the ankle first and
+solve the bend from a seated hip. Let the chest move around those anchors.
+
+A [single booth](../../governance/decisions/0005-cafe-blocking.md) gives
+the actor and bird a common surface. Paint the table edge over the legs,
+then put the raven on top. Track a single stem through the transfer. The
+palm and beak each need their own scale and facing applied exactly once.

@@ -24,3 +24,9 @@ A valid elbow can still leave a shaft drawn through the fingers. See
 When a tiny articulated shape looks striped, preserve its moving joints and
 test a single outside edge. Compare at the final pixel size against both
 bright and dark backgrounds. See [the hand study](../../../../docs/game-development/character-motion.md#detail-at-ten-pixels).
+
+## Trace a misplaced contact back to its drawing layer
+
+Before adjusting the camera, check whether the layer even receives camera
+motion. Compare seat, hand and table in one coordinate space. See the
+[café study](../../../../docs/game-development/character-motion.md#seat-the-character-before-animating-the-exchange).

@@ -14,3 +14,6 @@ landing, and added a [pose regression check](../../../../governance/audit/2026-1
 
 Added staggered finger motion, a shared outline and a transparent cabin
 window. Recorded [pose and package checks](../../../../governance/audit/2026-12-26-fingers.md).
+
+Replaced the cabin composition with one side-on booth. Added a rose transfer
+and extended [leg checks](../../../../governance/audit/2026-12-26-cafe.md) to sitting.

@@ -52,14 +52,17 @@ geometry. For a visual comparison with baseline `17a43d3`, watch the wand
 and lantern at the top of their arcs. Check the same moment with the glow
 muted. Can you tell which fingers hold the prop and where the cuff ends?
 
-## Cabin and finger study
+## Cafe booth
 
-The new [cabin](cabin.png) is original generated artwork with a transparent
-window. The window separates the stationary interior from passing scenery.
-The earlier procedural `saloon.raw` remains here for comparison with
-`1ed02fb`. The loader and package now use the PNG instead.
+The [booth](booth.png) is original generated artwork with a transparent
+window. From 72 to 108 seconds, watch the seated traveller turn toward
+the raven. Between 81.05 and 81.48 seconds the stem of one white rose
+passes from the hand to the beak. Watch the same moment again for the
+table edge crossing the legs and the seated figure leaning forward.
 
-The motion check above also tests finger release order, range and continuity.
-See [results and package reproduction](../../governance/audit/2026-12-26-fingers.md).
-For visual review, compare the hand against the window and then the darker
-wall. Follow the index finger as the hand opens.
+Compare [the staging decision](../../governance/decisions/0005-cafe-blocking.md)
+and [the pose checks](../../governance/audit/2026-12-26-cafe.md).
+The earlier [cabin](cabin.png) and `saloon.raw` stay for comparison with
+`fd78654` and `1ed02fb`. Neither ships in this package. The previous
+[finger study](../../governance/audit/2026-12-26-fingers.md) covers
+release order, range and continuity.

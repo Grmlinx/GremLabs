@@ -10,3 +10,6 @@ much of the exchange reads through pose alone. Resume from the
 [handoff](../short-term/session_handoff.md).
 
 The [Night Watch source](../../experiments/night-watch/README.md) combines the studies in a standalone scene with optional inputs.
+
+The latest [café study](../../experiments/night-watch/README.md#cafe-booth)
+tests whether a seated exchange reads through pose and a single white rose.

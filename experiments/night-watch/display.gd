@@ -204,18 +204,24 @@ func traveller(chapter:float):
     var steps:=travel/(40.*unit)
     var h:=sin(steps*PI)
     var tilt:=.07+.022*sin(u*2.6)
-    var offer:=arch(u,2.9,5.6,7.4,9.6)+.62*arch(u,16.,17.3,18.4,21.)+arch(u,26.,29.5,32.,34.) if seated else 0.
+    var offer:=arch(u,4.2,7.7,10.4,13.2) if seated else 0.
+    var attend:=arch(u,3.4,5.3,11.3,14.) if seated else 0.
+    var glance:=arch(u,18.,20.,24.,26.) if seated else 0.
     var hip:=Vector2(0.,-137.-3.*h*h)
     if seated:
         hip=Vector2(0.,0.)
-        tilt+=offer*.16
+        tilt=.075+.20*attend+.025*sin(u*1.6)-.095*glance
     var neck:=hip+Vector2(-1.,-78.).rotated(tilt)
     var shoulder:=hip+Vector2(-10.,-55.).rotated(tilt)
     var hand:=shoulder+Vector2(70.+15.*offer,14.+14.*offer+sin(2.4*u)*2.)
     var swing:=cos(steps*PI-.21)
     var other:=shoulder+Vector2(23.-37.*swing,87.-12.*swing*swing)
     if not seated:hand+=Vector2(3.*swing,11.-2.*swing)
-    else:other=shoulder+Vector2(76.,45.)
+    else:
+        # Seated targets are measured from the cushion, independent of breathing.
+        other=Vector2(56.,-12.)
+        hand=Vector2(46.,-19.).lerp(Vector2(84.,-36.),offer)
+        hand.y-=8.*sin(PI*offer)
     joint.clear()
     clipbox.clear()
     pivots.clear()
@@ -227,13 +233,13 @@ func traveller(chapter:float):
         var start:=hip+Vector2(6.*float(j)-3.,0.)
         var knee:=bend(start,foot,66.,1.)
         if seated:
-            knee=start+Vector2(63.,-14.+j*9.)
-            foot=knee+Vector2(8.,66.)
+            foot=Vector2(55.+float(j)*29.,70.)
+            knee=bend(start,foot,66.,1.)
         limb(4,start,knee,Vector2(1368.,119.),Vector2(1353.,475.))
         limb(5,knee,foot,Vector2(1624.,85.),Vector2(1606.,408.))
         bone(5,foot,Vector2(1606.,408.),shoe.z,.145)
     bone(1,hip,Vector2(566.,304.),tilt,.278)
-    bone(0,neck,Vector2(173.,371.),.045+.19*offer+.044*sin(u*1.3)+.024*h,.188)
+    bone(0,neck,Vector2(173.,371.),(.28-.16*attend-.44*glance+.022*sin(u*1.36) if seated else .045+.044*sin(u*1.3)+.024*h),.188)
     mat.set_shader_parameter("curl",curl(u,offer if seated else .32+.14*sin(u*1.4),.53))
     hand=grip(shoulder,hand,.15+.21*offer+.056*sin(u*2.1),true)
     var rects:=[Vector4(14,82,352,420),Vector4(355,0,708,550),Vector4(738,38,948,438),Vector4(1030,41,1223,522),Vector4(1264,37,1474,511),Vector4(1537,40,1774,424),Vector4(1537,368,1774,515)]
@@ -243,8 +249,8 @@ func traveller(chapter:float):
     mat.set_shader_parameter("joints",joint)
     mat.set_shader_parameter("pivots",pivots)
     mat.set_shader_parameter("boxes",clipbox)
-    mat.set_shader_parameter("person",Vector4(128. if seated else travel-90.,566. if seated else 510.,hand.x,hand.y))
-    mat.set_shader_parameter("gesture",Vector4(offer,travel,unit,0.))
+    mat.set_shader_parameter("person",Vector4(202. if seated else travel-90.,476. if seated else 510.,hand.x,hand.y))
+    mat.set_shader_parameter("gesture",Vector4(offer,travel,2.22 if seated else unit,0.))
 func raw(file:String,w:int,h:int)->ImageTexture:
     var b:=FileAccess.get_file_as_bytes(file)
     assert(b.size()==w*h*4)
@@ -271,7 +277,7 @@ func _initialize():
     plumage.generate_mipmaps()
     mat.set_shader_parameter("raven",ImageTexture.create_from_image(plumage))
     mat.set_shader_parameter("boat",raw("res://boat.raw",242,72))
-    mat.set_shader_parameter("saloon",ImageTexture.create_from_image(Image.load_from_file("res://cabin.png")))
+    mat.set_shader_parameter("saloon",ImageTexture.create_from_image(Image.load_from_file("res://booth.png")))
     panel=args[0]+"/panel.rgba" if args.size()>0 else "res://panel.rgba"
     mat.set_shader_parameter("garden",raw("res://garden.raw",512,300))
     mat.set_shader_parameter("moth",raw("res://moth.raw",384,48))
@@ -292,11 +298,7 @@ func _initialize():
 func sample_time(index:int)->float:
     var probes:=[17.0, 27.0, 48.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 80.0, 90.0, 99.0, 120.0, 130.0, 17.0, 27.0, 17.0, 80.0, 6.0, 155.0, 158.0, 167.0, 176.0, 184.0, 191.0, 194.0, 203.0, 212.0, 220.0, 227.0, 230.0, 239.0, 248.0, 256.0, 263.0, 266.0, 275.0, 284.0, 292.0, 299.0, 306.0, 311.0, 320.0, 330.0, 225.5, 226.45, 228.3, 231.9, 234.69, 236.5, 238.95, 239.35, 240.8, 242.9, 244.7, 250.6, 253.2, 261.5, 262.45, 264.3, 267.9, 270.69, 272.5, 274.95, 275.35, 276.8, 278.9, 280.7, 286.6, 289.2]
     if index<73:return probes[index]
-    if index<109:return 53.+(index-73)/12.
-    if index<145:return 75.+(index-109)/12.
-    if index<181:return 225.+(index-145)/12.
-    if index<253:return 234.+(index-181)/12.
-    return 274.+(index-253)/12.
+    return 72.+(index-73)/12.
 func _process(delta):
     t+=delta
     var clock:=t+224.8
