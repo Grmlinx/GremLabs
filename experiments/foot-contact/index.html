@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foot contact · GremLabs</title>
+<style>
+*{box-sizing:border-box}body{background:#101620;color:#f6f0df;font:17px system-ui;margin:0 auto;padding:4vh 5vw;max-width:850px}
+small,output{font:600 .87rem monospace;color:#8ee0df}h1{margin:.3em 0;font-size:clamp(2rem,6vw,3.5rem)}
+section{display:flex;align-items:center;gap:4%;border-top:1px solid #405168}canvas{width:54%}
+b,output{display:block}label{display:block;margin-top:1rem}input{width:100%;accent-color:#95dfdb}
+button{background:#95dfdb;color:#101620;padding:.6em 1.5em;font:inherit;border:none;border-radius:6px}
+</style>
+<main><small>GREMLABS / MOTION STUDY 01</small><h1>Foot contact</h1>
+<p>Watch the heel against the dashed line. Both hips travel the same distance.</p>
+<section><canvas width="480" height="300" aria-label="Fixed backward swing"></canvas><div><b>Fixed swing</b><output id="a"></output></div></section>
+<section><canvas width="480" height="300" aria-label="Locked support foot"></canvas><div><b>Planted foot</b><output id="b"></output></div></section>
+<button id="toggle">Pause</button>
+<label>Body travel · <span id="px"></span><input type="range" id="travel" min="12" max="48" value="32"></label>
+<label>Stance · <span id="percent"></span><input type="range" id="time" min="0" max="100" value="100"></label></main>
+<script src="contact.js"></script>
+<script>
+const get = id => document.getElementById(id);
+let running = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let phase = running ? 0 : 1, start = performance.now();
+function paint() {
+  const stride = Number(get("travel").value);
+  get("px").textContent = stride + " px";
+  get("percent").textContent = Math.round(phase * 100) + "%";
+  get("time").value = Math.round(phase * 100);
+  get("toggle").textContent = running ? "Pause" : "Play";
+  document.querySelectorAll("canvas").forEach((canvas, i) => {
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,240,150);
+    function line(x,y,u,v,c,w) {
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineCap="round";
+      ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();
+    }
+    const p = contact(stride, phase, i===1);
+    const color = i ? "#8ee0df" : "#ffae87";
+    line(10,134,230,134,"#65748b",1);
+    ctx.setLineDash([2,4]);line(112,12,112,146,"#fff1c8",1);ctx.setLineDash([]);
+    line(p.hip,54,p.hip+4,26,"#637797",15);
+    line(p.hip+4,12,p.hip+5,12,"#fff1c8",14);
+    line(p.hip,54,p.kneeX,p.kneeY,color,8);
+    line(p.kneeX,p.kneeY,p.ankle,127,color,7);
+    line(p.ankle,128,p.ankle+14,130,"#fff1c8",7);
+    line(p.kneeX,p.kneeY,p.kneeX,p.kneeY,"#101620",4);
+    get(i?"b":"a").textContent = "Drift " + p.drift.toFixed(1) + " px";
+  });
+}
+function step(now) {
+  if (!running) return;
+  phase=Math.min(1,((now-start)%2400)/1800);
+  paint();requestAnimationFrame(step);
+}
+get("time").oninput=()=>{running=false;phase=Number(get("time").value)/100;paint()};
+get("travel").oninput=paint;
+get("toggle").onclick=()=>{
+  running=!running;start=performance.now()-(phase===1?0:phase*1800);
+  paint();if(running)requestAnimationFrame(step);
+};
+paint();if(running)requestAnimationFrame(step);
+</script></html>

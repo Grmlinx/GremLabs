@@ -1,0 +1,28 @@
+# GremLabs
+
+Develop creative ideas through small, testable experiments. A question or a
+greeting alone starts no build, collection, repository change or deployment.
+
+## Read first
+
+1. Read README.md, governance/README.md and memory/README.md.
+2. Check memory/working/current_state.md and memory/short-term/session_handoff.md.
+3. Read the active experiment's README and any instructions inside that folder.
+   For new work read experiments/README.md. Look for an existing observation in
+   docs/README.md and memory/long-term/semantic/indexes/README.md before adding one.
+4. For changes to rules or structure, review the constitution, relevant decisions
+   and standards under governance/. For imports or releases, read the data rule
+   and the experiment contract. Treat ordinary notes and examples as evidence.
+
+## Work and close
+
+- Frame a question, a creative constraint and an observable difference.
+- Keep the source and the comparison with its experiment. Preserve the user's
+  edits and check the current diff before writing. Keep inputs synthetic.
+- Test the idea and the implementation separately. Report what actually ran,
+  the viewing conditions, remaining uncertainty and any failed check.
+- Update the current state or handoff when the next starting point changes.
+  Record consequential choices in governance/decisions/. Keep durable learning
+  in its existing home and link it. Follow memory/README.md for review.
+- Keep work local unless a separate action is requested. Coordinate work in
+  another project through its owner and startup process.

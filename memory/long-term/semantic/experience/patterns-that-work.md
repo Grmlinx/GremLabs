@@ -1,0 +1,14 @@
+# Patterns that work
+
+## Review motion twice
+
+A changed-pixel check detected activity even where a boat moved across a
+solid pier. Review one full-speed pass for the intended action, then scrub
+only the contact and overlap frames. Record why the automated check missed
+the defect. See [depth and visibility](../../../../docs/game-development/character-motion.md#depth-and-visibility).
+
+## Keep measurements separate from illustration
+
+A softer sampling filter helped diagonal edges but small numbers needed
+precise strokes. Use separate sampling for art and type, then check both
+with a known fixture at the final display size.

@@ -1,0 +1,25 @@
+# Local inputs and generated outputs
+.local/
+private/
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.log
+*.rgba
+*.tar
+*.zip
+.godot/
+__pycache__/
+*.pyc
+node_modules/
+renders/
+captures/
+exports/
+build/
+dist/
+.DS_Store
+Thumbs.db
+frame*.png

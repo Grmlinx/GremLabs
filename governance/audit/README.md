@@ -1,0 +1,7 @@
+# Verification records
+
+- [2026-12-26 • First studio checks](2026-12-26-studio.md)
+
+Record the scope, method, result and limits of consequential checks. Keep
+only a concise summary here. A test run on one implementation does not carry
+over automatically to a later version or another device.

@@ -1,0 +1,10 @@
+config_version=5
+[application]
+config/name="Night Watch Transit"
+[display]
+window/size/viewport_width=1024
+window/size/viewport_height=600
+window/vsync/vsync_mode=0
+[rendering]
+renderer/rendering_method="mobile"
+textures/default_filters/use_nearest_mipmap_filter=false
