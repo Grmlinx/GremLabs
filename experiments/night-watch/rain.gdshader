@@ -345,7 +345,8 @@ vec3 coat(vec3 c,vec2 p,bool cabin){
                 vec4 texel=textureLod(kit,src/vec2(1774.,887.),cabin?.95:2.5);
                 if(cabin && i==8){
                     // Fold the hem at the hip. Leave the pack on the quay.
-                    float back=472.+max(0.,src.y-206.)*.22;
+                    float back=489.-13.*smoothstep(103.,212.,src.y)+max(0.,src.y-206.)*.21;
+                    texel.a*=smoothstep(back,back+3.,src.x);
                     if(src.x<back || point.y>13.-max(0.,-point.x-7.)*.42)texel.a=0.;
                 }
                 vec3 col=texel.rgb*(i<5?.8:1.14)+cyan*.14*lantern(point,person.zw-vec2(0.,33.),62.);
@@ -943,7 +944,10 @@ void fragment(){
             float transfer=smoothstep(81.05,81.48,view);
             vec2 beak=footline+bill(head_angle,0.)*vec2(-scale_bird,scale_bird);
             vec2 stem=mix(person.xy+person.zw*gesture.z,beak,transfer);
-            vec2 bud=stem+mix(vec2(17.,-20.),vec2(-18.,8.+sin(clock*2.)*2.),transfer);
+            // Keep the stalk rigid. Turn it over the beak only once the wrist recedes.
+            float turn=smoothstep(82.95,84.7,view);
+            float angle=mix(-1.18,-3.44+.07*sin(clock*2.),turn);
+            vec2 bud=stem+24.*vec2(cos(angle),sin(angle));
             if(distance(p,stem)<45.){
                 float branch=joint_distance(p,stem,bud);
                 if(branch<1.4)c=vec3(.18,.32,.16);

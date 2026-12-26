@@ -30,3 +30,8 @@ bright and dark backgrounds. See [the hand study](../../../../docs/game-developm
 Before adjusting the camera, check whether the layer even receives camera
 motion. Compare seat, hand and table in one coordinate space. See the
 [café study](../../../../docs/game-development/character-motion.md#seat-the-character-before-animating-the-exchange).
+
+## Check the middle of a turn
+
+For a rigid object, interpolate direction as an angle and reconstruct the
+offset at fixed radius. See [the rose](../../../../docs/game-development/character-motion.md#keep-the-stem-rigid).

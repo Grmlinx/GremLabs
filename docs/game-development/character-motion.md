@@ -114,3 +114,12 @@ A [single booth](../../governance/decisions/0005-cafe-blocking.md) gives
 the actor and bird a common surface. Paint the table edge over the legs,
 then put the raven on top. Track a single stem through the transfer. The
 palm and beak each need their own scale and facing applied exactly once.
+
+## Keep the stem rigid
+
+Review found a brief flip as the rose changed hands. Blending two nearly
+opposite offsets drew a chord through the circle, so the bud approached the
+grip before reversing. Keep the stem length at 24 px. Interpolate its angle
+and derive the tip with cosine and sine. Let the beak take the stem first,
+then rotate the bloom after the wrist withdraws. Inspect midpoints as well
+as the contact frames.
