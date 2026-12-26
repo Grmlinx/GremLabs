@@ -5,3 +5,5 @@
 Record the scope, method, result and limits of consequential checks. Keep
 only a concise summary here. A test run on one implementation does not carry
 over automatically to a later version or another device.
+
+- [2026-12-26 • Night Watch motion](2026-12-26-motion.md)

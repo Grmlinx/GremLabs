@@ -6,3 +6,5 @@
 For each consequential choice record the date, state, context, decision,
 trade-off and reason to revisit. Give a replacement its own number and link
 both ways if a later choice supersedes an earlier one.
+
+- [0003 • Give the grip its own joint](0003-articulate-grips.md)

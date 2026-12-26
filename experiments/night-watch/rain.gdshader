@@ -16,6 +16,7 @@ uniform sampler2D actors : source_color,filter_linear_mipmap,repeat_disable;
 uniform sampler2D storm : source_color,filter_linear,repeat_disable;
 uniform float shade;
 uniform vec4 joints[12];
+uniform vec4 hands[2];
 uniform vec4 boxes[12];
 uniform vec2 pivots[12];
 uniform vec4 person;
@@ -173,13 +174,6 @@ vec3 skyline(vec3 c,vec2 p,float u,float card){
             float fade=smoothstep(0.,.65,k)*(1.-smoothstep(8.35,9.,k)); c+=amber*lantern(wick,vec2(0.),11.)*.85*fade;
             if(abs(wick.x)<2.5 && abs(wick.y)<3.)c=mix(c,vec3(1.,.93,.64),fade);
         }
-        for(int j=0;j<4;j++){
-            float seed=float(j);
-            float a=u*.75+seed*1.57;
-            vec2 leaf=p-vec2(496.+cos(a)*118.,378.+sin(2.*a)*35.+16.*seed);
-            leaf.y+=leaf.x*sin(a*3.)*.68;
-            if(abs(leaf.x)<8. && abs(leaf.y)<1.+3.*abs(sin(4.*a)))c=mix(c,brass,.52+.27*cos(a));
-        }
     }else if(card==0.){
         // A real luminous trace and a moving workbench diagnostic scan.
         vec2 scope=p-vec2(563.,351.);
@@ -244,9 +238,14 @@ vec2 skull(float spring){
 vec2 bill(float yaw,float spring){
     return skull(spring)+spin(-yaw)*vec2(45.,-17.);
 }
+float load_hop(float t,float flight){
+    float push=smoothstep(-.17,-.055,t)*(1.-smoothstep(-.055,.02,t));
+    float land=smoothstep(flight-.03,flight+.052,t)*(1.-smoothstep(flight+.052,flight+.24,t));
+    return 7.*push+6.*land;
+}
 vec3 rook(vec3 c,vec2 p,float yaw,float spring,float effort,float gape,vec3 tint){
     if(abs(p.x)<128. && p.y<12. && p.y> -132.){
-        vec2 b=p;
+        vec2 b=spin(.37*effort)*(p-vec2(-4.,-16.))+vec2(-4.,-16.+13.*effort-0.55*spring);
         float breath=sin(clock*2.86);
         vec4 feet=layer(vec2(1153.,934.)+b/.116,vec4(920.,638.,1440.,994.),2.35);
         c=mix(c,feet.rgb*1.22,feet.a);
@@ -275,6 +274,11 @@ vec3 rook(vec3 c,vec2 p,float yaw,float spring,float effort,float gape,vec3 tint
     return c;
 }
 
+vec2 hand_uv(vec2 p,int index,vec2 pivot){
+    vec4 h=hands[index];
+    vec2 v=p-h.xy;
+    return pivot+vec2(dot(v,h.zw),dot(v,vec2(-h.w,h.z)));
+}
 vec3 coat(vec3 c,vec2 p,bool cabin){
     float z=cabin?1.59:gesture.z;
     vec2 point=(p-person.xy)/z;
@@ -286,6 +290,14 @@ vec3 coat(vec3 c,vec2 p,bool cabin){
             vec2 v=point-r.xy;
             vec2 src=pivots[i]+vec2(dot(v,r.zw),dot(v,vec2(-r.w,r.z)));
             vec4 clip=boxes[i];
+            if(i==1 || i==11){
+                vec2 uv=hand_uv(point,i==1?0:1,vec2(1117.,359.));
+                if(uv.x>1077. && uv.x<1223. && uv.y>352. && uv.y<522.){
+                    vec4 glove=textureLod(kit,uv/vec2(1774.,887.),cabin?1.3:2.65);
+                    c=mix(c,glove.rgb*(i==1?.82:1.18),glove.a*(reflected?.14:1.));
+                }
+                clip.w=369.;
+            }
             if(src.x>clip.x && src.y>clip.y && src.x<clip.z && src.y<clip.w){
                 vec4 texel=textureLod(kit,src/vec2(1774.,887.),cabin?.95:2.5);
                 vec3 col=texel.rgb*(i<5?.8:1.14)+cyan*.14*lantern(point,person.zw-vec2(0.,33.),62.);
@@ -332,14 +344,18 @@ vec3 hound(vec3 c,vec2 p,bool cabin){
         for(int i=0;i<4;i++){
             float sign_x=mod(float(i),2.)*2.-1.;
             float h=mod(walk+mod(float(i)+floor(float(i)*.5),2.),2.);
-            float u=clamp(h,0.,1.);
+            float u=clamp((h-.06)/.88,0.,1.);
             float dx=cabin?0.:22.*(-.5-h+2.*smoothstep(0.,1.,u));
             vec2 shoulder=vec2(sign_x*23.+(i<2?5.:-4.),-33.-pet_bob);
-            vec2 foot=vec2(shoulder.x+dx,-4.-8.*sin(u*3.14159));
+            vec2 foot=vec2(shoulder.x+dx,-4.-8.*pow(sin(u*3.14159),2.));
             vec2 v=foot-shoulder;
-            vec2 src=spin(atan(v.x,v.y))*(b-shoulder)*(179./length(v))+vec2(1148.,650.);
-            vec4 leg=porcelain(src,vec4(1078.,575.,1249.,873.),lod);
-            c=mix(c,leg.rgb*(i<2?.54:1.),leg.a);
+            vec2 hinge=.5*(foot+shoulder)-sign_x*normalize(vec2(v.y,-v.x))*sqrt(max(0.,289.-.25*dot(v,v)));
+            for(int k=0;k<3;k++){
+                vec2 axis=k==0?hinge-shoulder:foot-hinge;
+                vec2 src=k==2?(b-foot)/.17+vec2(1148.,829.):spin(atan(axis.x,axis.y))*(b-(k==0?shoulder:hinge))/.19+vec2(1148.,650.+89.*float(k));
+                vec4 leg=porcelain(src,vec4(1078.,k==0?575.:k==1?727.:811.,1249.,k==0?751.:k==1?835.:873.),lod);
+                c=mix(c,leg.rgb*(i<2?.54:1.),leg.a);
+            }
         }
         vec2 d=b+vec2(0.,pet_bob);
         vec4 tail=porcelain(spin(.46*sin(clock*5.))*(d+vec2(32.,43.))/.165+vec2(1497.,790.),vec4(1382.,607.,1542.,819.),lod);
@@ -434,21 +450,23 @@ void fragment(){
             float offer=gesture.z;
             float look=smoothstep(9.,10.,u)*(1.-smoothstep(19.,21.,u));
             float tap=smoothstep(14.6,15.1,u)*(1.-smoothstep(15.4,16.1,u));
-            float first=smoothstep(10.4,10.97,u);
-            float second=smoothstep(11.54,12.03,u);
-            float follow=smoothstep(27.4,27.89,u);
-            float hop=sin(first*3.14159)*29.+sin(second*3.14159)*22.+sin(follow*3.14159)*24.;
-            perch=vec2(goal+261.-43.*first-44.*second-42.*follow,545.-hop);
+            float first=clamp((u-10.4)/.39,0.,1.);
+            float second=clamp((u-11.54)/.34,0.,1.);
+            float follow=clamp((u-27.4)/.36,0.,1.);
+            vec3 xhop=vec3(first,second,follow);
+            float hop=dot(4.*xhop*(1.-xhop),vec3(29.,22.,24.));
+            perch=vec2(goal+258.-43.*first-44.*second-42.*follow,533.-hop);
             facing=-1.;
-            yaw=.19+.065*sin(t*1.68)+.14*offer-.15*meet-.24*tap;
+            yaw=.19+.043*sin(t*1.68)+.14*offer-.15*meet-.24*tap+.076*look-.11*hop/29.;
             vec2 palm=person.zw;
             vec2 lamp=palm+vec2(3.-10.*meet+gesture.w*8.+sin(t*2.)*1.7,40.);
-            vec2 tip=palm+mix(vec2(34.,-43.-offer*14.),vec2(26.,21.),meet);
+            float angle=-.93-.2*offer+.049*gesture.w+1.54*meet+.09*bow;
+            vec2 tip=palm+vec2(cos(angle),sin(angle))*54.;
             vec2 target=library?lamp:tip;
-            spring=3.*tap+4.*sin(first*6.28318)+3.*sin(second*6.28318);
+            spring=3.*tap+load_hop(u-10.4,.39)+load_hop(u-11.54,.34)+load_hop(u-27.4,.36);
             effort=hop/29.;
             gape=smoothstep(14.2,14.85,u)*(1.-smoothstep(15.2,15.8,u))+smoothstep(17.,17.5,u)*(1.-smoothstep(17.7,18.2,u));
-            vec2 mouth=perch+bill(yaw,spring)*vec2(-1.,1.);
+            vec2 mouth=perch+.71*bill(yaw,spring)*vec2(-1.,1.);
             float give=smoothstep(13.5,15.,u);
             float send=smoothstep(17.5,20.5,u);
             vec2 receiver=library?vec2(903.,380.):vec2(865.,234.);
@@ -469,6 +487,15 @@ void fragment(){
                     vec2 v=pos-tr.xy;
                     vec2 src=pivots[j]+vec2(dot(v,tr.zw),dot(v,vec2(-tr.w,tr.z)));
                     vec4 box=boxes[j];
+                    if(j==1 || j==11){
+                        vec2 pivot=library?vec2(1134.,715.):vec2(1133.,289.);
+                        vec2 uv=hand_uv(pos,j==1?0:1,pivot);
+                        if(uv.x>1105. && uv.x<1205. && uv.y>pivot.y-7. && uv.y<box.w){
+                            vec4 fingers=textureLod(actors,uv/vec2(1774.,887.),1.75);
+                            c=mix(c,fingers.rgb*(j==1?.68:1.)+hue*.16*lantern(pos,target,50.),fingers.a);
+                        }
+                        box.w=pivot.y+9.;
+                    }
                     if(src.x>box.x && src.y>box.y && src.x<box.z && src.y<box.w){
                         vec4 img=textureLod(actors,src/vec2(1774.,887.),1.43);
                         vec3 cloth=img.rgb*(j<5?.69:1.09);
@@ -481,7 +508,7 @@ void fragment(){
                 vec2 d=p-lamp;
                 vec2 axis=normalize(lamp-palm);
                 vec2 line=p-palm;
-                if(abs(dot(line,vec2(-axis.y,axis.x)))<1.3 && dot(line,axis)>0. && dot(line,axis)<24.)c=amber;
+                if(abs(dot(line,vec2(-axis.y,axis.x)))<1.15 && dot(line,axis)>4. && dot(line,axis)<24.)c=amber;
                 // Rounded oil reservoir, brass cage and an independently flickering wick.
                 float globe=length(d/vec2(14.,18.));
                 if(globe<1.)c=mix(vec3(.44,.13,.10),amber,1.-smoothstep(.58,1.,globe));
@@ -502,7 +529,7 @@ void fragment(){
                 vec2 baton=tip-palm;
                 float fraction=clamp(dot(p-palm,baton)/dot(baton,baton),-.19,1.);
                 float rod=length(p-palm-fraction*baton);
-                if(rod<2.6)c=rod>1.6?vec3(.23,.12,.13):amber;
+                if(rod<2.1 && length(p-palm)>4.)c=rod>1.6?vec3(.23,.12,.13):amber;
                 c+=cyan*(lantern(p,tip,8.)+.3*lantern(p,tip,42.));
                 float wind=smoothstep(7.,8.8,u)*(1.-smoothstep(9.,9.65,u));
                 vec2 spool=mix(tip,receiver,wind)-vec2(0.,sin(wind*3.14159)*76.);
@@ -569,9 +596,10 @@ void fragment(){
         }
         // Companion's feet remain registered to the stone lip.
         vec2 shadowFoot=perch;
-        if(view<296. && card<2.)shadowFoot.y=545.;
+        if(view<296. && card<2.)shadowFoot.y=533.;
         c*=1.-(.65-.42*effort)*lantern((p-shadowFoot)*vec2(.15,1.),vec2(0.),7.+effort*5.);
-        c=rook(c,(p-perch)*vec2(facing,1.),yaw,spring,effort,gape,state);
+        float size_bird=(view<296. && card<2.)?.71:1.;
+        c=rook(c,(p-perch)*vec2(facing,1.)/size_bird,yaw,spring,effort,gape,state);
     }else{
     if(inside || p.y<600.){
         vec2 s=p; if(p.y>=354.) s.y=354.+floor((p.y-354.)*.68);
@@ -789,7 +817,7 @@ void fragment(){
         }
         float glow=.49+.035*sin(t*4.)+.02*sin(t*7.);
         c+=amber*glow*(lantern(p,vec2(768.,329.),27.)+lantern(p,vec2(976.,326.),27.));
-        
+
         }else{
             p=pixel;
             c*=vec3(.74,.91,1.);
@@ -818,7 +846,7 @@ void fragment(){
         }
         // The bird is on the near side of the canal, above every passing train.
         vec2 footline=house?vec2(432.,434.):inside?vec2(402.,475.):vec2(313.,555.-lift);
-        float scale_bird=house?1.17:inside?1.04:.86;
+        float scale_bird=house?1.17:inside?1.04:.59;
         vec2 relative=(p-footline)/scale_bird;
         float head_angle=.025+.053*sin(t*1.52);
         vec3 gem=state;

@@ -12,3 +12,9 @@ the defect. See [depth and visibility](../../../../docs/game-development/charact
 A softer sampling filter helped diagonal edges but small numbers needed
 precise strokes. Use separate sampling for art and type, then check both
 with a known fixture at the final display size.
+
+## Check a held prop at the turn
+
+At a reversal, inspect the wrist angle, palm overlap and tip path separately.
+A valid elbow can still leave a shaft drawn through the fingers. See
+[the grip study](../../../../docs/game-development/character-motion.md#a-grip-that-survives-a-turn).

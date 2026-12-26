@@ -71,3 +71,23 @@ out of releases.
 A motion counter can find a frozen region. It cannot establish intent,
 readability or correct overlap. Inspect a complete loop at normal speed
 and ask an independent viewer what happened before revealing the brief.
+
+## A grip that survives a turn
+
+In the first Night Watch rig the hands gave away the stiffness most clearly.
+The palm turned with the sleeve and the prop crossed the fingers. Watch the
+instant the wand reverses. The forearm slows down, but a small wrist turn
+can keep the tip moving. The revised rig gives the hand its own pivot,
+tucks its edge under the cuff and starts the visible shaft beyond the palm.
+Keeping the length fixed makes angle changes easy to distinguish from stretch.
+
+The original walk also stopped abruptly. Ease the travel into a stop, let
+the opposite arm counter the step and keep enough bend in the knee for
+the weight shift. Roll the trailing boot around the ball when kneeling.
+Smaller heads and a longer torso leave more room to read the arm silhouette.
+Scale the raven and its beak anchor together. A brief crouch before a hop
+and a response on landing give the smaller bird weight.
+
+See [the grip decision](../../governance/decisions/0003-articulate-grips.md)
+for the trade-off. The [geometry check](../../governance/audit/2026-12-26-motion.md)
+cannot establish whether the action reads clearly.

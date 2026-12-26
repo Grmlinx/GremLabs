@@ -37,3 +37,17 @@ On a second viewing, check where passing traffic disappears behind near objects.
 
 The next test is to mute the glow and ask a viewer who initiated the exchange.
 A successful launch alone cannot answer that question.
+
+## Motion check
+
+Run from this directory in a Godot editor build with assertions enabled.
+
+```sh
+godot --headless --script tests/motion.gd
+```
+
+Check the output for assertion errors and the reported reach and drift.
+The [first results](../../governance/audit/2026-12-26-motion.md) cover
+geometry. For a visual comparison with baseline `17a43d3`, watch the wand
+and lantern at the top of their arcs. Check the same moment with the glow
+muted. Can you tell which fingers hold the prop and where the cuff ends?

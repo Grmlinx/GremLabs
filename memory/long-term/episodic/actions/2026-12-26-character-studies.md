@@ -8,3 +8,6 @@ contacts depended on knowing which object owned the movement. This informed
 The earlier ambient scene also exposed a separate limitation of numerical
 motion checks. A moving object could cross a foreground structure and still
 pass. That finding led to the [motion review](../../procedural/review-motion.md).
+
+After the baseline, split the hand from the sleeve, revised walking and
+landing, and added a [pose regression check](../../../../governance/audit/2026-12-26-motion.md).

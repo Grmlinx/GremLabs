@@ -7,3 +7,7 @@ stride fixed when comparing versions.
 For the next animation pass, test the [handoff](../prospective/revisit_register.md)
 without its glow. Record what a viewer could identify and the moment that
 caused confusion. Preserve the current study for comparison.
+
+Run the [pose check](../../experiments/night-watch/README.md#motion-check)
+before reviewing the revised grips. Check both the wand and lantern from
+a normal viewing distance, then inspect any confusing frame close up.
